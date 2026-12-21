@@ -90,6 +90,10 @@ h2{font-size:16px;margin:4px 0 10px} h3{font-size:14px;margin:14px 0 6px;color:v
 <div><h3 data-i="byDomain"></h3><div id="aggDomain"></div></div>
 <div><h3 data-i="slowest"></h3><div id="aggSlow"></div></div>
 <div><h3 data-i="largest"></h3><div id="aggLarge"></div></div>
+</div>
+<div class="row" style="margin-top:12px">
+<button class="primary" id="slackBtn" data-i="slackBtn"></button>
+<span style="color:var(--muted);font-size:13px" data-i="slackHint"></span>
 </div></div>
 
 <p style="margin:0 0 12px"><a class="ghstar" href="https://github.com/kurimob-cmd/HARAnalyzer" target="_blank" rel="noopener" data-i="ghStar"></a></p>
@@ -130,7 +134,10 @@ slowest:"遅い順 Top5",largest:"大きい順 Top5",mask:"機密ヘッダーを
 req:"リクエスト",resp:"レスポンス",headers:"ヘッダー",query:"クエリ",body:"ボディ",curl:"curlコマンド",copy:"コピー",copied:"コピーしました",
 total:"リクエスト",totalTime:"合計時間（壁時計）",avg:"平均時間",errors:"エラー",transfer:"転送量合計",slow1:"最遅",
 shown:(a,b)=>a+" / "+b+" 件表示",loaded:n=>n+" 件の通信を読み込みました",bad:"HARとして読めませんでした。log.entries があるJSONか確認してください。",
-ghStar:"★ GitHub — 役に立ったらスターを。開発の励みになります",search:"URL検索",timings:"タイミング内訳",started:"開始",mime:"MIME",fromCache:"キャッシュ",failed:"失敗"},
+ghStar:"★ GitHub — 役に立ったらスターを。開発の励みになります",
+slackBtn:"遅い順Top5をSlack用にコピー",slackHint:"障害報告にそのまま貼れるテキストです。URLのクエリ文字列・ヘッダー・本文は含みません。",
+slackTitle:"HAR Analyzer — 遅い順Top5",slackMeta:(n,e,total)=>`全${n}件 / エラー${e}件 / 合計${total}`,
+slackNote:"※クエリ文字列・ヘッダー・本文は含みません",search:"URL検索",timings:"タイミング内訳",started:"開始",mime:"MIME",fromCache:"キャッシュ",failed:"失敗"},
 en:{tagline:"Load a HAR file and see which request is slow at a glance. Data stays on your device. No sign-up, free.",
 drop:"Drop a HAR file (.har / .json) here",choose:"Choose file",sample:"Load sample HAR",paste:"Paste",
 pastePh:"Paste HAR JSON (loads automatically)",summary:"Summary",byStatus:"By status",byDomain:"By domain (count / total time)",
@@ -138,7 +145,10 @@ slowest:"Slowest Top 5",largest:"Largest Top 5",mask:"Mask secrets",unmask:"Show
 req:"Request",resp:"Response",headers:"Headers",query:"Query",body:"Body",curl:"curl command",copy:"Copy",copied:"Copied",
 total:"Requests",totalTime:"Total (wall clock)",avg:"Average time",errors:"Errors",transfer:"Total transfer",slow1:"Slowest",
 shown:(a,b)=>"Showing "+a+" / "+b,loaded:n=>"Loaded "+n+" entries",bad:"Could not parse as HAR. Check it is JSON with log.entries.",
-ghStar:"★ GitHub — if this helps, a star keeps it going",search:"Search URL",timings:"Timing breakdown",started:"Started",mime:"MIME",fromCache:"cache",failed:"failed"}};
+ghStar:"★ GitHub — if this helps, a star keeps it going",
+slackBtn:"Copy slowest Top 5 for Slack",slackHint:"Plain text ready to paste into an incident report. Query strings, headers and bodies are excluded.",
+slackTitle:"HAR Analyzer — Slowest Top 5",slackMeta:(n,e,total)=>`${n} requests / ${e} errors / total ${total}`,
+slackNote:"Query strings, headers and bodies excluded.",search:"Search URL",timings:"Timing breakdown",started:"Started",mime:"MIME",fromCache:"cache",failed:"failed"}};
 let lang=localStorage.getItem("har-lang")||(navigator.language.startsWith("ja")?"ja":"en");
 let mask=localStorage.getItem("har-mask")!=="0";
 let entries=[],filtered=[],sel=-1,t0=0,tEnd=1;
@@ -259,6 +269,27 @@ function showDetail(x){
   catch(_){const ta=document.createElement("textarea");ta.value=curlOf(x);document.body.appendChild(ta);
    ta.select();document.execCommand("copy");ta.remove();toast(L.copied)}};
  d.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}
+function slackSummary(){
+ const L=t(),errs=entries.filter(x=>x.status>=400||x.status===0).length;
+ const top=[...entries].sort((a,b)=>b.time-a.time).slice(0,5);
+ const lines=["*"+L.slackTitle+"* ("+L.slackMeta(entries.length,errs,fmtMs(tEnd))+")"];
+ top.forEach((x,i)=>{
+  let path=x.path;try{path=new URL(x.url).pathname}catch(_){path=String(x.path).split("?")[0]}
+  const wait=x.e.timings&&x.e.timings.wait>=0?" (wait "+fmtMs(x.e.timings.wait)+")":"";
+  lines.push((i+1)+". "+fmtMs(x.time)+"  "+x.method+" "+x.host+path+"  "+
+   (x.status||L.failed)+"  "+fmtB(x.size)+wait);
+ });
+ lines.push(L.slackNote);
+ return lines.join("\n");
+}
+$("slackBtn").onclick=async()=>{
+ if(!entries.length)return;
+ const text=slackSummary();
+ try{await navigator.clipboard.writeText(text)}
+ catch(_){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();document.execCommand("copy");ta.remove()}
+ toast(t().copied);
+};
 function download(name,text,type){const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
