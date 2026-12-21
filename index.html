@@ -18,7 +18,8 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:
 button,input,select,textarea{font:inherit;color:var(--text)}
 button{min-height:44px;min-width:44px;padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);cursor:pointer}
 button:hover{border-color:var(--accent)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ghstar{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;margin-top:12px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:700;font-size:14px;text-decoration:none;background:var(--bg)}.ghstar:hover{background:var(--panel2)} footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
 button.primary{background:var(--accent);color:var(--accent-text);font-weight:700;border-color:var(--accent)}
 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);font-weight:700}
 input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
@@ -91,6 +92,7 @@ h2{font-size:16px;margin:4px 0 10px} h3{font-size:14px;margin:14px 0 6px;color:v
 <div><h3 data-i="largest"></h3><div id="aggLarge"></div></div>
 </div></div>
 
+<p style="margin:0 0 12px"><a class="ghstar" href="https://github.com/kurimob-cmd/HARAnalyzer" target="_blank" rel="noopener" data-i="ghStar"></a></p>
 <div class="panel">
 <div class="row" role="search">
 <input id="q" type="search" style="flex:2;min-width:160px" aria-label="Search URL">
@@ -114,6 +116,7 @@ h2{font-size:16px;margin:4px 0 10px} h3{font-size:14px;margin:14px 0 6px;color:v
 
 <div class="panel hidden" id="detail" aria-live="polite"></div>
 </section>
+<footer><a class="ghstar" href="https://github.com/kurimob-cmd/HARAnalyzer" target="_blank" rel="noopener" data-i="ghStar"></a></footer>
 </main>
 <div id="toast" class="hidden" role="status"></div>
 <script>
@@ -127,7 +130,7 @@ slowest:"遅い順 Top5",largest:"大きい順 Top5",mask:"機密ヘッダーを
 req:"リクエスト",resp:"レスポンス",headers:"ヘッダー",query:"クエリ",body:"ボディ",curl:"curlコマンド",copy:"コピー",copied:"コピーしました",
 total:"リクエスト",totalTime:"合計時間（壁時計）",avg:"平均時間",errors:"エラー",transfer:"転送量合計",slow1:"最遅",
 shown:(a,b)=>a+" / "+b+" 件表示",loaded:n=>n+" 件の通信を読み込みました",bad:"HARとして読めませんでした。log.entries があるJSONか確認してください。",
-search:"URL検索",timings:"タイミング内訳",started:"開始",mime:"MIME",fromCache:"キャッシュ",failed:"失敗"},
+ghStar:"★ GitHub — 役に立ったらスターを。開発の励みになります",search:"URL検索",timings:"タイミング内訳",started:"開始",mime:"MIME",fromCache:"キャッシュ",failed:"失敗"},
 en:{tagline:"Load a HAR file and see which request is slow at a glance. Data stays on your device. No sign-up, free.",
 drop:"Drop a HAR file (.har / .json) here",choose:"Choose file",sample:"Load sample HAR",paste:"Paste",
 pastePh:"Paste HAR JSON (loads automatically)",summary:"Summary",byStatus:"By status",byDomain:"By domain (count / total time)",
@@ -135,7 +138,7 @@ slowest:"Slowest Top 5",largest:"Largest Top 5",mask:"Mask secrets",unmask:"Show
 req:"Request",resp:"Response",headers:"Headers",query:"Query",body:"Body",curl:"curl command",copy:"Copy",copied:"Copied",
 total:"Requests",totalTime:"Total (wall clock)",avg:"Average time",errors:"Errors",transfer:"Total transfer",slow1:"Slowest",
 shown:(a,b)=>"Showing "+a+" / "+b,loaded:n=>"Loaded "+n+" entries",bad:"Could not parse as HAR. Check it is JSON with log.entries.",
-search:"Search URL",timings:"Timing breakdown",started:"Started",mime:"MIME",fromCache:"cache",failed:"failed"}};
+ghStar:"★ GitHub — if this helps, a star keeps it going",search:"Search URL",timings:"Timing breakdown",started:"Started",mime:"MIME",fromCache:"cache",failed:"failed"}};
 let lang=localStorage.getItem("har-lang")||(navigator.language.startsWith("ja")?"ja":"en");
 let mask=localStorage.getItem("har-mask")!=="0";
 let entries=[],filtered=[],sel=-1,t0=0,tEnd=1;
