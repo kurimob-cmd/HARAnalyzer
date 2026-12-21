@@ -3,8 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HAR Analyzer — 通信記録を1本の時間軸で見る</title>
-<meta name="description" content="HARファイルを読み込んでWaterfall表示、遅い通信・大きい通信・エラー抽出、curl生成までブラウザだけで。登録不要・無料・データは端末の中だけ。">
+<title>HAR Analyzer｜HARファイル解析・Waterfall表示・マスキング対応</title>
+<link rel="canonical" href="https://kurimob-cmd.github.io/HARAnalyzer/">
+<meta name="robots" content="index,follow">
+<meta property="og:url" content="https://kurimob-cmd.github.io/HARAnalyzer/">
+<meta name="twitter:card" content="summary">
+<meta name="description" content="HARファイルをWaterfall表示して遅い通信・大きい通信・エラーを見つけ、機密ヘッダーはマスキングしたまま共有できるHAR解析ツール。登録不要・無料。Analyze HAR files in your browser with a waterfall view and secret masking.">
 <meta property="og:title" content="HAR Analyzer — 通信記録を1本の時間軸で見る">
 <meta property="og:description" content="どのリクエストが遅いか一目で分かる。HAR解析・Waterfall・curl生成をブラウザ完結で。">
 <meta property="og:type" content="website">
@@ -60,13 +64,20 @@ h2{font-size:16px;margin:4px 0 10px} h3{font-size:14px;margin:14px 0 6px;color:v
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);padding:10px 18px;border-radius:8px;z-index:9}
 @media (max-width:640px){.hideS{display:none} main{padding:8px} .wf{min-width:90px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.seo-guide{background:var(--panel);border:1px solid var(--line,var(--border));border-radius:16px;padding:20px;margin:16px auto;max-width:860px;text-align:left;line-height:1.75;font-size:15px}
+.seo-guide h2{font-size:20px;margin:0 0 12px}.seo-guide h3{font-size:16px;margin:18px 0 6px}.seo-guide h4{font-size:15px;margin:14px 0 4px}
+.seo-guide p{margin:6px 0;color:var(--ink,var(--text))}.seo-guide a{color:var(--cyan,var(--accent));display:inline-flex;align-items:center;min-height:44px}
+.seo-guide ol,.seo-guide ul{margin:6px 0;padding-left:1.4em}
+@media (max-width:700px){.seo-guide{padding:16px;margin:12px 8px}}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "HAR Analyzer", "url": "https://kurimob-cmd.github.io/HARAnalyzer/", "description": "Analyze HAR files in your browser: waterfall view, slowest requests, and masking of Authorization and Cookie headers.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Web browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "inLanguage": ["ja", "en"]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "HARファイルは外部に送信されますか？", "acceptedAnswer": {"@type": "Answer", "text": "されません。解析はすべてブラウザの中で行われ、HARファイルは端末の外に出ません。"}}, {"@type": "Question", "name": "マスキングでは何が隠れますか？", "acceptedAnswer": {"@type": "Answer", "text": "Authorization、Cookie、Set-Cookie、X-Api-Keyなどの機密ヘッダーが初期値で隠れます。表示に切り替えることもできますが、スクリーンショット共有時は隠したままが安全です。"}}, {"@type": "Question", "name": "HARファイルはどう作りますか？", "acceptedAnswer": {"@type": "Answer", "text": "ブラウザの開発者ツールでNetworkタブを開き、通信を記録したあと「HARをエクスポート」で保存します。そのファイルをこのページにドロップしてください。"}}, {"@type": "Question", "name": "Is my HAR file uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. All analysis happens in your browser and the HAR file never leaves your device."}}, {"@type": "Question", "name": "What does masking hide?", "acceptedAnswer": {"@type": "Answer", "text": "Sensitive headers such as Authorization, Cookie, Set-Cookie and X-Api-Key are hidden by default. You can reveal them, but keep them masked when sharing screenshots."}}, {"@type": "Question", "name": "How do I create a HAR file?", "acceptedAnswer": {"@type": "Answer", "text": "Open your browser DevTools, go to the Network tab, record the traffic, then choose “Export HAR”. Drop that file onto this page."}}]}]}</script>
 </head>
 <body>
 <header>
 <h1>HAR Analyzer</h1>
 <button id="langBtn" aria-label="Language / 言語">EN</button>
-<div class="tagline" data-i="tagline"></div>
+<div class="tagline" data-i="tagline">HARファイルを読み込んで、どのリクエストが遅いか一目で見る。データは端末の中だけ・登録不要・無料。</div>
 </header>
 <main>
 <section class="panel" aria-label="load">
@@ -120,6 +131,13 @@ h2{font-size:16px;margin:4px 0 10px} h3{font-size:14px;margin:14px 0 6px;color:v
 
 <div class="panel hidden" id="detail" aria-live="polite"></div>
 </section>
+
+<section class="seo-guide" aria-labelledby="seoGuideH">
+ <h2 id="seoGuideH">使い方とFAQ / Guide &amp; FAQ</h2>
+ <div lang="ja"><h3>HAR Analyzerとは</h3><p>HAR Analyzerは、ブラウザの開発者ツールで保存したHARファイルを読み込み、どのリクエストが遅いか・大きいか・エラーになっているかをWaterfall表示で一目で見る、ブラウザ完結型のHAR解析ツールです。最大の差はマスキング済みで人に渡せることです。AuthorizationやCookie、Set-Cookie、X-Api-Keyなどの機密ヘッダーは初期値で隠れるため、バグ報告のスクリーンショットにセッショントークンが写り込みません。HARファイル自体も端末の外に出ません。</p><h3>使い方</h3><ol><li>開発者ツールのNetworkタブで「HARをエクスポート」して保存します。</li><li>このページに.har / .jsonファイルをドロップします（貼り付けやサンプルHARでも試せます）。</li><li>サマリーとステータス別・ドメイン別集計、遅い順・大きい順Top5で当たりを付け、Waterfallの内訳（Blocked / DNS / Connect / TLS / Send / Wait / Receive）で遅さの正体を見ます。</li><li>リクエスト詳細からcurlコマンドを生成して再現したり、絞り込み結果をCSV / JSONで書き出したりできます。</li></ol><p>「ページが遅い」の原因がサーバーの待ち時間（Wait）なのか、巨大な画像の受信なのか、接続確立なのかを切り分けるのに使えます。登録不要・無料、日本語 / English切替に対応しています。</p><h3>よくある質問（FAQ）</h3><h4>HARファイルは外部に送信されますか？</h4><p>されません。解析はすべてブラウザの中で行われ、HARファイルは端末の外に出ません。</p><h4>マスキングでは何が隠れますか？</h4><p>Authorization、Cookie、Set-Cookie、X-Api-Keyなどの機密ヘッダーが初期値で隠れます。表示に切り替えることもできますが、スクリーンショット共有時は隠したままが安全です。</p><h4>HARファイルはどう作りますか？</h4><p>ブラウザの開発者ツールでNetworkタブを開き、通信を記録したあと「HARをエクスポート」で保存します。そのファイルをこのページにドロップしてください。</p></div>
+ <div lang="en"><h3>What is HAR Analyzer?</h3><p>HAR Analyzer reads a HAR file exported from your browser DevTools and shows, as a waterfall, which requests are slow, large or failing — entirely in your browser. You can hand the result to someone else safely: Authorization, Cookie, Set-Cookie and X-Api-Key headers are masked by default, so tokens never end up in a bug-report screenshot. The file never leaves your device.</p><h3>How to use it</h3><ol><li>In DevTools, open the Network tab and export the recording as a HAR file.</li><li>Drop the .har / .json file onto this page, paste its contents, or try the sample HAR.</li><li>Start from the summary, status and domain aggregates, and the slowest / largest Top 5, then read the waterfall breakdown (Blocked / DNS / Connect / TLS / Send / Wait / Receive) to find where the time went.</li><li>Generate a curl command from any request to reproduce it, or export the filtered list as CSV or JSON.</li></ol><p>Use it to tell whether a slow page waits on the server, downloads an oversized image, or stalls on connections. Free, no sign-up, Japanese / English UI.</p><h3>FAQ</h3><h4>Is my HAR file uploaded anywhere?</h4><p>No. All analysis happens in your browser and the HAR file never leaves your device.</p><h4>What does masking hide?</h4><p>Sensitive headers such as Authorization, Cookie, Set-Cookie and X-Api-Key are hidden by default. You can reveal them, but keep them masked when sharing screenshots.</p><h4>How do I create a HAR file?</h4><p>Open your browser DevTools, go to the Network tab, record the traffic, then choose “Export HAR”. Drop that file onto this page.</p></div>
+</section>
+
 <footer><a class="ghstar" href="https://github.com/kurimob-cmd/HARAnalyzer" target="_blank" rel="noopener" data-i="ghStar"></a></footer>
 </main>
 <div id="toast" class="hidden" role="status"></div>
@@ -154,7 +172,7 @@ let mask=localStorage.getItem("har-mask")!=="0";
 let entries=[],filtered=[],sel=-1,t0=0,tEnd=1;
 const PHASES=[["blocked","Blocked"],["dns","DNS"],["connect","Connect"],["ssl","TLS"],["send","Send"],["wait","Wait"],["receive","Receive"]];
 function t(){return I[lang]}
-function applyLang(){document.documentElement.lang=lang;$("langBtn").textContent=lang==="ja"?"EN":"日本語";
+function applyLang(){document.documentElement.lang=lang;document.title=lang==="ja"?"HAR Analyzer｜HARファイル解析・Waterfall表示・マスキング対応":"HAR Analyzer — HAR File Waterfall Viewer with Secret Masking";$("langBtn").textContent=lang==="ja"?"EN":"日本語";
 document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t()[e.dataset.i]||"");
 $("q").placeholder=t().search;$("pasteArea").placeholder=t().pastePh;
 $("maskBtn").textContent=mask?t().mask:t().unmask;$("maskBtn").setAttribute("aria-pressed",mask);
