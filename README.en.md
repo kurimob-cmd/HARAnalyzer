@@ -3,6 +3,12 @@
 Load a HAR file and see which request is slow at a glance. Browser-only,
 no sign-up, free — your data never leaves your device.
 
+The difference: **masked by default, so you can hand it to someone else.** Secret headers (Authorization, Cookie, …) are hidden out of the box, so a bug-report screenshot never leaks a session token. No install, and the HAR file itself never leaves your device.
+
+**▶ Try it: https://kurimob-cmd.github.io/HARAnalyzer/**
+
+[日本語README](README.md)
+
 ## Usage
 
 1. DevTools → Network tab → Export HAR
